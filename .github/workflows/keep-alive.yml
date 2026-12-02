@@ -1,0 +1,19 @@
+name: Supabase Keep-Alive Ping
+
+on:
+  schedule:
+    # Runs every 3 days at 08:00 UTC to keep free-tier Supabase active
+    - cron: "0 8 */3 * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping health endpoint
+        run: |
+          if [ -z "${{ secrets.SITE_HEALTH_URL }}" ]; then
+            echo "SITE_HEALTH_URL secret not set; skipping."
+            exit 0
+          fi
+          curl --fail --silent --show-error "${{ secrets.SITE_HEALTH_URL }}"
